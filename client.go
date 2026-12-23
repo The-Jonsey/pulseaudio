@@ -409,8 +409,11 @@ func cookiePath() (string, error) {
 
 type Device interface {
 	SetVolume(volume float32) error
+	SetVolumeClamped(volume float32) error
 	SetMute(b bool) error
 	ToggleMute() error
 	IsMute() bool
 	GetVolume() float32
+	GetName() string
+	GetFriendlyName() string
 }

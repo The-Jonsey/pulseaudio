@@ -30,7 +30,7 @@ type Sink struct {
 	Ports              []sinkPort
 	ActivePortName     string
 	Formats            []formatInfo
-	Client				*Client
+	Client             *Client
 }
 
 // ReadFrom deserializes a sink packet from pulseaudio
@@ -100,7 +100,7 @@ func (s Sink) SetVolume(volume float32) error {
 	return err
 }
 
-func (s Sink) SetMute (b bool) error {
+func (s Sink) SetMute(b bool) error {
 	muteCmd := '0'
 	if b {
 		muteCmd = '1'
@@ -118,7 +118,23 @@ func (s Sink) IsMute() bool {
 }
 
 func (s Sink) GetVolume() float32 {
-	return float32(math.Round(float64(float32(s.Cvolume[0])/0xffff) * 100)) / 100
+	return float32(math.Round(float64(float32(s.Cvolume[0])/0xffff)*100)) / 100
+}
+
+func (s Sink) SetVolumeClamped(volume float32) error {
+	vol := math.Min(1., math.Max(0., float64(volume)))
+	return s.SetVolume(float32(vol))
+}
+
+func (s Sink) GetFriendlyName() string {
+	if s.Description != "" {
+		return s.Description
+	}
+	return s.Name
+}
+
+func (s Sink) GetName() string {
+	return s.Name
 }
 
 // Sinks queries PulseAudio for a list of sinks and returns an array
@@ -149,7 +165,7 @@ func (c *Client) GetDefaultSink() (Sink, error) {
 	if err != nil {
 		return Sink{}, err
 	}
-	for _, sink := range sinks{
+	for _, sink := range sinks {
 		if sink.Name == s.DefaultSink {
 			return sink, nil
 		}
