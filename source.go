@@ -170,5 +170,11 @@ func (c *Client) GetDefaultSource() (Source, error) {
 			return source, nil
 		}
 	}
-	return Source{}, errors2.New("Could not get default sink")
+	return Source{}, errors2.New("Could not get default source")
+}
+
+func (c *Client) SetDefaultSource(sourceName string) error {
+	_, err := c.request(commandSetDefaultSource,
+		stringTag, []byte(sourceName), byte(0))
+	return err
 }
