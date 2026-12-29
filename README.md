@@ -6,6 +6,28 @@ Download:
 go get github.com/the-jonsey/pulseaudio
 ```
 
+## List audio outputs
+
+A *sink* is an output device. With PulseAudio or PipeWire's PulseAudio
+compatibility service running, try this from the repository root:
+
+```sh
+go run ./examples/list-sinks
+```
+
+Example output:
+
+```text
+* Built-in Audio (muted: false)
+  Headphones (muted: true)
+```
+
+The [complete program](examples/list-sinks/main.go) opens a local connection
+with `pulseaudio.NewClient()` and closes it with `defer client.Close()`.
+It compares each sink's `Name` with `ServerInfo`'s `DefaultSink` to print
+the star. Use `GetFriendlyName()` for display, not for identifying the sink.
+The example does not change the default output, mute state or volume.
+
 * * *
 Package pulseaudio is a pure-Go (no libpulse) implementation of the PulseAudio native protocol.
 
